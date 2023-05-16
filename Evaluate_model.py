@@ -4,7 +4,6 @@ import matplotlib.pyplot as plt
 import h5py
 import os
 import torch_em
-# 2D Evaluation model
 # import DiceLoss
 from torch_em.loss.dice import dice_score
 # Test set = VNC
@@ -37,10 +36,13 @@ lucchi_pred_kasturi_more_labels = "/scratch1/users/vvelaga/lab_work/torch-em-mai
 lucchi_pred_vnc_more_labels = "/scratch1/users/vvelaga/lab_work/torch-em-main/experiments/shallow2deep/em-mitochondria/lucchi_pred_vnc_more_labels.pt"
 lucchi_pred_kasthuri_vnc_more_labels = "/scratch1/users/vvelaga/lab_work/torch-em-main/experiments/shallow2deep/em-mitochondria/lucchi_pred_vnc_kasturi_more_labels.pt"
 
-ground_truth_path = "/scratch1/users/vvelaga/lab_work/torch-em-main/data/vvelaga/s2d-mitochondria/lucchi/"
-ground_truth_vnc = ['lucchi_train.h5']
+texting = "/scratch1/users/vvelaga/lab_work/vnc_pred_lucchi_ifew_labels_2d.pt"
+ground_truth_path = "/scratch1/users/vvelaga/lab_work/torch-em-main/data/vvelaga/mito/vnc/"
+ground_truth_vnc = ['vnc_train.h5']
 ilastik_prediction = ["lucchi_train-raw_Probabilities.h5"]
 
+vnc_prediction_root = "/scratch1/users/vvelaga/lab_work/torch-em-main/"
+vnc_prediction = ["vnc_train-raw_Probabilities_few_labels_2d.h5"]
 
 #pred_kusturi = "C:/Users/sirul/OneDrive/Documents/Masters_Applied_Data_Science/Lab_Rotation/data/experiments/shallow2deep/em-mitochondria/VNC_pred_Kusturi.pt"
 #pred_kusturi_lucchi = "C:/Users/sirul/OneDrive/Documents/Masters_Applied_Data_Science/Lab_Rotation/data/experiments/shallow2deep/em-mitochondria/VNC_pred_Kusturi_lucchi.pt"
@@ -54,16 +56,18 @@ ilastik_prediction = ["lucchi_train-raw_Probabilities.h5"]
 
 with h5py.File(os.path.join(ground_truth_path, ground_truth_vnc[0])) as f:
     g = f.keys()  #
+    print(g)
     gt_vnc = f['labels'][:, :]
     gt_raw = f['raw'][:, :, :]
+    print(gt_raw.shape)#Lucchi = (165, 768, 1024)
     print(gt_vnc.shape)
 
-with h5py.File(os.path.join(ground_truth_path, ilastik_prediction[0])) as f:
+with h5py.File(os.path.join(vnc_prediction_root, vnc_prediction[0])) as f:
     rf_pred = f["exported_data"][...,0]
 
 def evaluation_pred(y_true,y_pred):
     pred_img = torch.load(y_pred)
-    print(pred_img.shape)
+  #  print(pred_img.shape)
 
     dice = []
    # pred_img = y_pred
@@ -76,30 +80,30 @@ def evaluation_pred(y_true,y_pred):
         im[im != 1] = 0
         binarized.append(im)
 
-    #fig, axes = plt.subplots(1,4)
+    fig, axes = plt.subplots(1,4)
 
-    #axes[0][1].imshow(pred_img[0][0,0,:,:])
-    #axes[0][1].set_title('Predicted Image')
+    axes[0][1].imshow(pred_img[0][0,0,:,:])
+    axes[0][1].set_title('Predicted Image')
 
-    #axes[0][0].imshow(y_true[0])
-    #axes[0][0].set_title('Ground Truth label')
+    axes[0][0].imshow(y_true[0])
+    axes[0][0].set_title('Ground Truth label')
 
-    #axes[0][2].imshow(gt_raw[0])
-    #axes[0][2].set_title('Raw Image')
+    axes[0][2].imshow(gt_raw[0])
+    axes[0][2].set_title('Raw Image')
     print('gisiiiiiiiiiiiiiiiiiii')
 
-    #axes[0][3].imshow(rf_pred[0])
-    #axes[0][3].set_title('Ilastik label ')
-    #plt.show()
-    #plt.savefig('my_plot.png')
+    axes[0][3].imshow(rf_pred[0])
+    axes[0][3].set_title('Ilastik label ')
+    plt.show()
+    plt.savefig('my_plot.png')
 
     for i in range(len(binarized)):
         print(i)
-        data = np.resize(pred_img, (1024,1024))
-        print(data.shape)
-        bin_data = np.resize(binarized[i],(1024,1024))
-        print(bin_data.shape)
-        score = dice_score(torch.Tensor(bin_data), torch.Tensor(data),
+       # data = np.resize(pred_img[i], (1024,1024))
+       # print(data.shape)
+        #bin_data = np.resize(binarized[i],(1024,1024))
+        #print(bin_data.shape)
+        score = dice_score(torch.Tensor(binarized[i]), torch.Tensor(pred_img[i]),
                              channelwise=False)
         print(score)
         dice.append(score)
@@ -108,7 +112,7 @@ def evaluation_pred(y_true,y_pred):
 
 if __name__ == "__main__":#kasthuri_pred_vnc_more_labels
   #  lucchi_score1 = evaluation_pred(gt_vnc, kasthuri_pred_lucchi_more_labels)  # 0.09787564
-    lucchi_score2 = evaluation_pred(gt_vnc, pred11)  # 0.09787564
+    lucchi_score2 = evaluation_pred(gt_vnc, texting)  # 0.09787564
  
     print(lucchi_score2)
    
